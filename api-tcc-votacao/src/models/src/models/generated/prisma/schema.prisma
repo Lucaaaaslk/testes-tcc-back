@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/models/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./banco.db"
+}
+
+model Series {
+  id_serie   Int      @id @default(autoincrement())
+  nome_serie String   @unique
+  turmas     Turmas[]
+}
+
+model Turmas {
+  id_turma   Int    @id @default(autoincrement())
+  id_serie   Int
+  nome_turma String
+
+  series   Series     @relation(fields: [id_serie], references: [id_serie])
+  projetos Projetos[]
+
+  @@unique([id_serie, nome_turma]) // evita turmas com mesmo nome na mesma série
+}
+
+model Projetos {
+  id_projeto   Int    @id @default(autoincrement())
+  id_turma     Int
+  nome_projeto String
+
+  turma Turmas  @relation(fields: [id_turma], references: [id_turma])
+  votos Votos[]
+
+  @@unique([id_turma, nome_projeto]) // evita projetos com mesmo nome na mesma turma
+}
+
+model Votos {
+  id_voto    Int @id @default(autoincrement())
+  id_projeto Int
+
+  projeto Projetos @relation(fields: [id_projeto], references: [id_projeto])
+}
