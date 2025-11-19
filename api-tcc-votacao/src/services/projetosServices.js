@@ -22,24 +22,33 @@ export const getProjetoById = async (id) => {
   });
 };
 
+// Buscar projetos por turma
 export const getProjetosByTurma = async (id_turma) => {
   return await prisma.projetos.findMany({
-    where: { id_turma },          // filtra pelo id da turma
-    include: { turma: true, votos: true }, // inclui informações da turma e votos
+    where: { id_turma },
+    include: { turma: true, votos: true },
   });
 };
 
+//  Buscar projetos por série (todas as turmas dessa série)
 export const getProjetosBySerie = async (id_serie) => {
   const projetos = await prisma.projetos.findMany({
     where: {
-      turma: { 
-      id_serie: id_serie
-    }
-    },          
-    include: { turma: true, votos: true }, 
+      turma: {
+        id_serie: id_serie, // pega todas as turmas com esse id_serie
+      },
+    },
+    include: {
+      turma: true,
+      votos: true,
+    },
+    orderBy: {
+      id_projeto: "asc",
+    },
   });
-  console.log(projetos)
-  return projetos 
+
+  console.log("Projetos encontrados:", projetos.length);
+  return projetos;
 };
 
 // Atualizar projeto
@@ -56,3 +65,4 @@ export const deleteProjeto = async (id) => {
     where: { id_projeto: id },
   });
 };
+
